@@ -1,5 +1,4 @@
 import sqlite3
-from tkinter.constants import S
 
 
 class Sqlite3:
