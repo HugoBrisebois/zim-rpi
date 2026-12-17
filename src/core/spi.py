@@ -1,7 +1,7 @@
 """
-this file is meant to control the spi display from waveshare, 
+this file is meant to control the spi display from waveshare,
 there is a need for PIL and spidev to control the display,
-since this runs on the raspberrypi zero 2w, the commands for the spi commands 
+since this runs on the raspberrypi zero 2w, the commands for the spi commands
 should be stored inside of an array for easy access
 """
 
@@ -9,8 +9,6 @@ import numpy as np
 import time
 import spidev
 import PIL
-
-array = np.array()
 
 INIT_SEQ = np.array([
     0x11, 0, 120,                       # SLPOUT is software reset of all registers
