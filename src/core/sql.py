@@ -14,7 +14,7 @@ class Sqlite3:
                 )
                 """)
 
-    def create_tables(self, name: str, description: str, db: str = "tasks.db"):
+    def insert(self, name: str, description: str, db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
