@@ -13,7 +13,7 @@ def create_api() -> FastAPI:
     web_dir = Path(__file__).resolve().parents[1] / "web"
 
     # serve files such as app.js and style.css under /static/
-    app.mount("/static", StaticFiles(direcotry=web_dir), name="static")
+    app.mount("/static", StaticFiles(directory=web_dir), name="static")
 
     # serve the page when the browser requests
     @app.get("/", include_in_schema=False)
