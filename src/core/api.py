@@ -1,9 +1,9 @@
 from pathlib import Path
 
-import sql as sql
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from sql import SQL as sql
 
 
 # TODO add an API
