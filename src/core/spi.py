@@ -35,11 +35,11 @@ class Waveshare2inch:
 
     def command(self, value):
         self.dc.off()
-        self.spi.writebytes(values[start:start + 4096])
+        self.spi.writebytes([value])
 
     def data(self, values):
         self.dc.on()
-        values - list(values)
+        values = list(values)
 
         # SPI writes are split into small chunks for reliability
         for start in range(0, len(values), 4096):
@@ -47,18 +47,22 @@ class Waveshare2inch:
 
 
     def init_display(self):
-        self.command(0x11) # software reset
+        self.command(0x11) # software reset and exit sleep mode for sending any other commands
         time.sleep(0.12)
 
-        self.command(0x36) # sets screen rotation
-        self.data([0x00]) # set to rgb and not brg
+        # MADCTL: configure orientation and pixel-row order
+        self.command(0x36)
+        self.data([0x00])
 
-
-        self.command(0x3A) # sets the pixel depth
+        # COLMOD: use 16-bit RGB565 color( 65536 posiible colors)
+        self.command(0x3A)
         self.data([0x05]) 
 
-        self.command(0x21) # display inversion on
-        self.command(0x29)# display: ON
+        # INVON: enable color inversion required for the 2inch lcd module from waveshare
+        self.command(0x21)
+
+        # DISPON: enable the display output
+        self.command(0x29)
         time.sleep(0.02)
 
     def set_window(self, x0, y0, x1, y1):
@@ -75,6 +79,8 @@ class Waveshare2inch:
         image = image.convert("RGB").resize((self.WIDTH, self.HEIGHT))
         pixels = np.asarray(image, dtype=np.uint16)
 
+        # RGB565 packs 8-bit channels into 16buts
+        # RRRRR GGGGG BBBBB
         red = (pixels[:, :, 0] & 0xF8) << 8
         green = (pixels[:, :, 1] & 0xFC) << 3
         blue = pixels[:, :, 2] >> 3
