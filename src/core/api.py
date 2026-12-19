@@ -1,11 +1,9 @@
 from pathlib import Path
 
-import fastapi
 import sql as sql
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
 
 # TODO add an API
@@ -30,9 +28,9 @@ def create_api() -> FastAPI:
     def get_status():
         pass
 
-    @app.post(f"/ai/tasks/new/{id}")
-    def new_tasks(id):
-        pass
+    @app.post("/ai/tasks/new")
+    def new_tasks(name: str, description: str, finished: bool, db: str = "tasks.db"):
+        sql.insert(name, description, finished, db)
 
     @app.patch(f"/api/tasks/update/{id}")
     def update_task():
