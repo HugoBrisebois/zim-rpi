@@ -2,7 +2,8 @@ import sqlite3
 
 
 class SQL:
-    def create_db(self, db: str = "tasks.db"):
+    @staticmethod
+    def create_db(db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -14,7 +15,8 @@ class SQL:
                     )
              """)
 
-    def insert(self, name: str, description: str, finished: bool, db: str = "tasks.db"):
+    @staticmethod
+    def insert(name: str, description: str, finished: bool, db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
@@ -29,12 +31,14 @@ class SQL:
                 ),
             )
 
-    def run_query(self, sql: str, db: str = "tasks.db"):
+    @staticmethod
+    def run_query(sql: str, db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
             cursor = conn.cursor()
             cursor.execute(sql)
 
-    def read_db(self, db: str = "tasks.db"):
+    @staticmethod
+    def read_db(db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT name, description FROM tasks WHERE *")

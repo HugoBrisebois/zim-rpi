@@ -3,7 +3,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sql import SQL as sql
+
+from .sql import SQL as sql
 
 
 # TODO add an API
@@ -21,7 +22,7 @@ def create_api() -> FastAPI:
 
     @app.get("/api/tasks/list")
     def get_tasks():
-        tasks = sql.read_db("tasks.db")
+        tasks = sql.read_db()
         return tasks
 
     @app.get("/api/tasks/status")
