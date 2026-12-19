@@ -34,7 +34,7 @@ def create_api() -> FastAPI:
         sql.insert(name, description, finished, db)
 
     @app.patch(f"/api/tasks/update/{id}")
-    def update_task():
+    def update_task(id):
         pass
 
     @app.delete(f"/tasks/remove/{id}")

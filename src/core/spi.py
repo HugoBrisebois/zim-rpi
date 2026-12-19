@@ -40,7 +40,7 @@ def run_init(spi, dc_pin, seq=INIT_SEQ):
             dc_pin.on()
             spi.writebytes2(seqpdata_start:data_end)
 
-        # waut if required
+        # wait if required
         if delay_ms > 0:
             time.sleep(delay_ms / 1000.0)
 

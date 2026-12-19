@@ -1,3 +1,5 @@
+import uvicorn
+
 import core.api
 import core.sql as sql
 
