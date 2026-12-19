@@ -1,3 +1,5 @@
 fastapi[standard]
 spidev
 pillow
+gpiozero
+numpy

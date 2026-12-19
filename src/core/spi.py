@@ -72,7 +72,7 @@ class Waveshare2inch:
         self.command(0x2B)
         self.data([y0 >> 8, y0 & 0xFF, y1 >> 8, y1 & 0xFF])
 
-        self.command(0x2c)
+        self.command(0x2C)
 
 
     def display(self, image):
