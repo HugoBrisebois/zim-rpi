@@ -11,23 +11,11 @@ import numpy as np
 from gpiozero import DigitalOutputDevice
 from PIL import Image, ImageDraw, ImageFont
 
-
-INIT_SEQ = np.array([
-    0x11, 0, 120,                       # SLPOUT is software reset of all registers
-    0x36, 1, 0x00, 0,                   # MADCTL is what sets the screen rotation, mirror and rgb vs BGR
-    0x3A, 1, 0x05, 0,                   # COLMOD is what sets the pixel color depth format(RGB565)
-    0xB2, 5, 0x0C, 0x0C, 0x00, 0x33, 0, # Porch setting
-    0xB7, 1, 0x35, 0,                   # gate control
-    0xBB, 1, 0x19, 0,                   # VCOM setting
-    0x21, 0, 0,                         # INVON: display inversion on
-    0x29, 0, 20,                        # DSIPON: display on
-], dtype=np.uint8)
-
 class Waveshare2inch:
     WIDTH = 240
     HEIGHT = 320
 
-    def __init__(self, dc_pin=25, rst_pin=27, spi_bus_bus=0, spi_device=0):
+    def __init__(self, dc_pin=25, rst_pin=27, spi_bus=0, spi_device=0):
         self.dc = DigitalOutputDevice(dc_pin)
         self.rst = DigitalOutputDevice(rst_pin)
 
