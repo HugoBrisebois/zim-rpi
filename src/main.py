@@ -37,10 +37,7 @@ class App:
         self.display_thread.start()
 
     def display_loop(self):
-        font = ImageFont.truetype(
-            "/usr/share/consolefonts/Terminus.psf.gz",
-            24,
-        )
+        font = ImageFont.load_default(size=24)
         while not self.stop_event.is_set():
             image = Image.new("RGB", (240, 320), "navy")
             draw = ImageDraw.Draw(image)
