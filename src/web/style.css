@@ -36,6 +36,10 @@ body {
     box-sizing: border-box;
 }
 
+.add_task {
+    border-radius: 10px;
+}
+
 form {
     display: flex;
     flex-direction: column;
@@ -43,9 +47,6 @@ form {
     text-align: left;
     background-color: #ffffff;
     color: #000000;
-}
-.add_task {
-    border-radius: 10px;
 }
 
 h4 {
