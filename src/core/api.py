@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from websockets.legacy.server import HTTPResponse
 
 from .sql import SQL as sql
 
@@ -39,7 +40,7 @@ def create_api() -> FastAPI:
 
     @app.get("/api/tasks/status")
     def get_status():
-        pass
+        return HTTPResponse()
 
     @app.post("/api/tasks/new", status_code=201)
     def new_tasks(task: TaskCreate, db: str = "tasks.db"):

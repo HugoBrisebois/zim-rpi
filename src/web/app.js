@@ -43,3 +43,34 @@ async function addTask(name, descriptiion, finished) {
 loadTasks().catch((error) => {
   console.error(error);
 });
+
+async function fetchTask(taskId) {
+  const response = await fetch(`/api/tasks/$[taskId`);
+  if (!response.ok) {
+    throw new Error(`GET task ${taskId} failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+async function updateTask(taskId, changes) {
+  const response = await fetch(`/api/tasks/${taskId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+  if (!response.ok) {
+    throw new Error(`PATCH task ${taskId} failed: ${response.status}`);
+  }
+  await loadTasks();
+  return response.json();
+}
+
+async function deleteTask(taskId) {
+  const response = await fetch(`/api/tasks/${taskId}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    throw new Error(`DELETE task ${taskId} failed: ${response.status}`);
+  }
+  await loadTasks();
+}
