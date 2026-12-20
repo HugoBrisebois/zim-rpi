@@ -25,6 +25,14 @@
     padding: 5px;
 }
 
+.displaytk {
+    width: 300px auto;
+    background-color: white;
+    border: 2px solid;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
 .add_task {
     padding: 5px;
     justify-content: right;
