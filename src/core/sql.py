@@ -9,9 +9,9 @@ class SQL:
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS tasks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    name VARCHAR 255 NOT NULL,
+                    name VARCHAR(255) NOT NULL,
                     description TEXT NOT NULL,
-                    finished BOOLEAN NOT NULL DEFAULT FALSE,
+                    finished BOOLEAN NOT NULL DEFAULT FALSE
                     )
              """)
 
