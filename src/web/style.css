@@ -1,4 +1,8 @@
-.class {
+.title {
     justify-content: center;
     text-align: center;
+}
+
+.heading {
+    justify-content: center;
 }
