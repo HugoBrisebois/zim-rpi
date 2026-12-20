@@ -10,7 +10,7 @@ from core.spi import Waveshare2inch
 
 
 class App:
-    def __inti__(self):
+    def __init__(self):
         super().__init__()
         self.db_helper = sql.SQL()
 
