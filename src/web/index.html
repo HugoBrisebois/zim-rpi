@@ -26,8 +26,10 @@
                 <br />
                 <input
                     id="name"
+                    name="name"
                     type="text"
                     placeholder="add a name for your task"
+                    required
                 />
 
                 <br />
@@ -36,6 +38,7 @@
                 <br />
                 <input
                     id="description"
+                    name="description"
                     type="text"
                     placeholder="add a description to your task so you know what to do"
                 />
@@ -44,11 +47,11 @@
 
                 <label for="finished">Finished or not</label>
                 <br />
-                <input id="finished" type="checkbox" />
+                <input id="finished" name="finished" type="checkbox" />
 
                 <br />
 
-                <input type="submit" />
+                <input type="submit" value="Add Task" />
             </form>
         </section>
 
