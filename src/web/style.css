@@ -22,11 +22,13 @@
 .sub_heading {
     text-align: center;
     justify-content: center;
+    background-color: white;
+    color: black;
     padding: 5px;
 }
 
 .displaytk {
-    width: 300px auto;
+    width: 100px auto;
     background-color: white;
     border: 2px solid;
     border-radius: 10px;
@@ -37,6 +39,11 @@
     padding: 5px;
     justify-content: right;
     text-decoration: none;
+    width: 100px auto;
+    background-color: white;
+    border: 2px, solid;
+    border-radius: 10px;
+    box-sizing: border-box;
 }
 
 input[type="text"] {
