@@ -6,9 +6,11 @@
 .heading {
     justify-content: center;
     text-align: center;
+    padding: 10px;
 }
 
 .tasks {
+    padding: 10px;
     justify-self: center;
     text-align: center;
     text-shadow: 2px;
@@ -20,9 +22,11 @@
 .sub_heading {
     text-align: center;
     justify-content: center;
+    padding: 5px;
 }
 
 .add_task {
+    padding: 5px;
     justify-content: right;
     text-decoration: none;
 }
