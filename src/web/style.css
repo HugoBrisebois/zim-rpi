@@ -1,12 +1,11 @@
 * {
-    justify-content: center;
-    text-align: center;
     background-color: #001147;
     color: white;
 }
 
 .heading {
     justify-content: center;
+    text-align: center;
 }
 
 .tasks {
@@ -28,7 +27,12 @@
     text-decoration: none;
 }
 
-input {
+input[type="text"] {
     border-radius: 5px;
-    border: None;
+    border: 2px;
+}
+
+input[type="submit"] {
+    border: none;
+    border-radius: 10px;
 }
