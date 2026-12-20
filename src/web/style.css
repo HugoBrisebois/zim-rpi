@@ -1,79 +1,78 @@
-* {
+html,
+body {
+    margin: 0;
     background-color: #001147;
-    color: white;
+    color: #ffffff;
+    font-family: system-ui, sans-serif;
 }
 
 .heading {
-    justify-content: center;
     text-align: center;
     padding: 10px;
 }
 
 .tasks {
     padding: 10px;
-    justify-self: center;
     text-align: center;
-    text-shadow: 2px;
-    box-shadow: 2px;
-    border: 5px;
-    border-radius: 10px;
 }
 
 .sub_heading {
     text-align: center;
-    justify-content: center;
-    background-color: white;
-    color: black;
+    background-color: #ffffff;
+    color: #000000;
     padding: 5px;
+    margin: 0px;
 }
 
 .displaytk {
-    width: 100px auto;
-    background-color: white;
-    border: 2px solid;
+    max-width: 520px;
+    width: 100%;
+    margin: 12px auto;
+    padding: 12px;
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
     border-radius: 10px;
     box-sizing: border-box;
-}
-
-.add_task {
-    padding: 5px;
-    justify-content: right;
-    text-decoration: none;
-    width: 100px auto;
-    background-color: white;
-    border: 2px, solid;
-    border-radius: 10px;
-    box-sizing: border-box;
-}
-
-h4 {
-    background-color: white;
-    color: black;
 }
 
 form {
-    justify-content: center;
-    text-align: center;
-    background-color: white;
-    color: black;
-}
-label {
-    background-color: white;
-    color: black;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    background-color: #ffffff;
+    color: #000000;
 }
 
-input[type="text"] {
-    background-color: white;
-    color: black;
+h4 {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 0 0 6px;
+}
+
+label {
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px solid #334155;
     border-radius: 5px;
-    border: 2px;
-    padding: 5px;
+    padding: 8px;
+}
+
+input[type="text"]:focus {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 1px;
+}
+input[type="checkbox"] {
+    width: fit-content;
 }
 
 input[type="submit"] {
-    background-color: white;
-    color: black;
+    margin-top: 8px;
+    background-color: #001147;
+    color: #ffffff;
     border: none;
     border-radius: 10px;
-    padding: 5px;
+    padding: 10px;
+    cursor: pointer;
 }
