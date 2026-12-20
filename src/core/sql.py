@@ -1,7 +1,5 @@
 import sqlite3
 
-from pydantic.types import NonNegativeFloat
-
 
 class SQL:
     @staticmethod
@@ -44,7 +42,7 @@ class SQL:
         with sqlite3.connect(db) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            cursor.execute("SELECT name, description FROM tasks")
+            cursor.execute("SELECT id, name, description, finished FROM tasks")
             return [dict(row) for row in cursor.fetchall()]
 
     @staticmethod
@@ -93,13 +91,11 @@ class SQL:
             )
             if cursor.rowcount == 0:
                 return None
-
         return SQL.get_by_id(task_id, db)
 
-
-@staticmethod
-def delete(task_id: int, db: str = "tasks.db"):
-    with sqlite3.connect(db) as conn:
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
-        return cursor.rowcount > 0
+    @staticmethod
+    def delete(task_id: int, db: str = "tasks.db"):
+        with sqlite3.connect(db) as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+            return cursor.rowcount > 0
