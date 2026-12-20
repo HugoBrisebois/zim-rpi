@@ -41,8 +41,5 @@ class SQL:
     def read_db(db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT name, description FROM tasks WHERE *")
-            rows = cursor.fetchall()
-            for row in rows:
-                rows = f"{row['name']}: {row['description']}"
-                return rows
+            cursor.execute("SELECT name, description FROM tasks")
+            return [dict(row) for row in cursor.fetchall()]

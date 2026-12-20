@@ -13,6 +13,7 @@ class App:
     def __init__(self):
         super().__init__()
         self.db_helper = sql.SQL()
+        sql.SQL.create_db()
 
         print("starting the api server")
         self.api_server = uvicorn.Server(
