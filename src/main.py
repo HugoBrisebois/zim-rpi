@@ -1,5 +1,6 @@
 import threading
 import time
+from pathlib import Path
 
 import uvicorn
 from PIL import Image, ImageDraw, ImageFont
@@ -8,16 +9,27 @@ from core import sql
 from core.api import create_api
 from core.spi import Waveshare2inch
 
+DB_PATH = str(Path(__file__).resolve().parent / "tasks.db")
+
 
 class App:
-    def __init__(self):
-        super().__init__()
-        self.db_helper = sql.SQL()
-        sql.SQL.create_db()
+    def __init__(self, db_path: str = DB_PATH):
+        self.db_path = db_path
+        self.db_lock = threading.Lock()
+        self.spi_lock = threading.Lock()
+        self.refresh_event = threading.Event()
+        self.stop_event = threading.Event()
+
+        sql.SQL.create_db(self.db_path)
 
         print("starting the api server")
+        api_app = create_api()
+        api_app.state.db_path = self.db_path
+        api_app.state.db_lock = self.db_lock
+        api_app.state.notify_display = self.refresh_event.set
+
         self.api_server = uvicorn.Server(
-            uvicorn.Config(create_api(), host="0.0.0.0", port=8000, log_level="info")
+            uvicorn.Config(api_app, host="0.0.0.0", port=8000, log_level="info")
         )
         self.api_thread = threading.Thread(
             target=self.api_server.run,
@@ -28,8 +40,6 @@ class App:
 
         print("starting the display server")
         self.display = Waveshare2inch()
-        self.stop_event = threading.Event()
-
         self.display_thread = threading.Thread(
             target=self.display_loop,
             name="Zim Display",
@@ -37,31 +47,69 @@ class App:
         )
         self.display_thread.start()
 
+    def _active_tasks(self) -> list[dict]:
+        with self.db_lock:
+            tasks = sql.SQL.read_db(self.db_path)
+        active = [t for t in tasks if not t.get("finished")]
+        return active[:6]  # Fits cleanly on 240x320
+
+    def render_tasks_image(self, tasks: list[dict]) -> Image.Image:
+        width, height = Waveshare2inch.WIDTH, Waveshare2inch.HEIGHT
+        image = Image.new("RGB", (width, height), "#001147")
+        draw = ImageDraw.Draw(image)
+
+        title_font = ImageFont.load_default(size=22)
+        body_font = ImageFont.load_default(size=15)
+
+        draw.rectangle((0, 0, width, 38), fill="#1d4ed8")
+        draw.text((12, 8), "ZIM TASKS", fill="white", font=title_font)
+
+        y = 50
+        if not tasks:
+            draw.text((12, y), "No active tasks", fill="#cbd5e1", font=body_font)
+            return image
+
+        for task in tasks:
+            if y > height - 42:
+                break
+            title = str(task.get("name", ""))[:24]
+            desc = str(task.get("description", ""))[:28]
+
+            draw.text((12, y), f"• {title}", fill="#ffffff", font=body_font)
+            y += 18
+            if desc:
+                draw.text((24, y), desc, fill="#93c5fd", font=body_font)
+                y += 24
+            else:
+                y += 10
+
+        return image
+
     def display_loop(self):
-        font = ImageFont.load_default(size=24)
         while not self.stop_event.is_set():
-            image = Image.new("RGB", (240, 320), "navy")
-            draw = ImageDraw.Draw(image)
+            tasks = self._active_tasks()
+            image = self.render_tasks_image(tasks)
 
-            draw.text((20, 20), "Zim", fill="white", font=font)
-            draw.rectangle((20, 80, 220, 140), fill="orange")
-            draw.text((35, 95), "today", fill="black", font=font)
+            with self.spi_lock:
+                self.display.display(image)
 
-            self.display.display(image)
-            self.stop_event.wait(1)
+            # Redraw immediately if woken by an API write, otherwise poll every 5s
+            self.refresh_event.wait(timeout=5)
+            self.refresh_event.clear()
 
     def close(self):
         self.stop_event.set()
+        self.refresh_event.set()
 
         if hasattr(self, "display_thread"):
-            self.display_thread.join(timeout=1)
+            self.display_thread.join(timeout=2)
 
-        self.display.close()
+        with self.spi_lock:
+            self.display.close()
 
 
 if __name__ == "__main__":
     app = App()
-
     try:
         while True:
             time.sleep(1)
