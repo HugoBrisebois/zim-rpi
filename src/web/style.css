@@ -60,6 +60,7 @@ form {
 label {
     background-color: white;
     color: black;
+    padding: 5px;
 }
 
 input[type="text"] {
@@ -67,6 +68,7 @@ input[type="text"] {
     color: black;
     border-radius: 5px;
     border: 2px;
+    padding: 5px;
 }
 
 input[type="submit"] {
@@ -74,4 +76,5 @@ input[type="submit"] {
     color: black;
     border: none;
     border-radius: 10px;
+    padding: 5px;
 }
