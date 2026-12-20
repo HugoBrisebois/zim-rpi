@@ -16,7 +16,7 @@ class App:
 
         print("starting the api server")
         self.api_server = uvicorn.Server(
-            uvicorn.Config(create_api(), host="127.0.0.1", port=8000, log_level="info")
+            uvicorn.Config(create_api(), host="0.0.0.0", port=8000, log_level="info")
         )
         self.api_thread = threading.Thread(
             target=self.api_server.run,
