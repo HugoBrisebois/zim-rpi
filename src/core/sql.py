@@ -40,6 +40,7 @@ class SQL:
     @staticmethod
     def read_db(db: str = "tasks.db"):
         with sqlite3.connect(db) as conn:
+            conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute("SELECT name, description FROM tasks")
             return [dict(row) for row in cursor.fetchall()]

@@ -7,7 +7,12 @@ from fastapi.staticfiles import StaticFiles
 from .sql import SQL as sql
 
 
-# TODO add an API
+class TaskCreate(BaseModel):
+    name: str
+    description: str
+    finished: bool = False
+
+
 def create_api() -> FastAPI:
     app = FastAPI(title="Zim", version="0.2.0")
     web_dir = Path(__file__).resolve().parents[1] / "web"
@@ -29,19 +34,20 @@ def create_api() -> FastAPI:
     def get_status():
         pass
 
-    @app.post("/ai/tasks/new")
-    def new_tasks(name: str, description: str, finished: bool, db: str = "tasks.db"):
-        sql.insert(name, description, finished, db)
+    @app.post("/api/tasks/new", status_code=201)
+    def new_tasks(task: TaskCreate, db: str = "tasks.db"):
+        sql.insert(task.name, task.description, task.finished, db)
+        return {"status": "created", **task.model_dump()}
 
-    @app.patch(f"/api/tasks/update/{id}")
+    @app.patch("/api/tasks/update/{task_id:int}")
     def update_task(id):
         pass
 
-    @app.delete(f"/tasks/remove/{id}")
+    @app.delete("/api/tasks/remove/{task_id: int}")
     def remove_task(id):
         pass
 
-    @app.get(f"/api/task/{id}")
+    @app.get("/api/task/{task_id: int}")
     def get_task_id(id):
         pass
 
