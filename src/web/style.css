@@ -45,6 +45,10 @@ form {
     color: #000000;
 }
 
+#add-task-form {
+    border-radius: 10px;
+}
+
 h4 {
     background-color: #ffffff;
     color: #000000;
