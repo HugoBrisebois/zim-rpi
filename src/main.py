@@ -1,7 +1,8 @@
 import threading
-from PIL import Image, ImageDraw, ImageFont
-import uvicorn
 import time
+
+import uvicorn
+from PIL import Image, ImageDraw, ImageFont
 
 from core import sql
 from core.api import create_api
@@ -12,6 +13,8 @@ class App:
     def __inti__(self):
         super().__init__()
         self.db_helper = sql.SQL()
+
+        print("starting the api server")
         self.api_server = uvicorn.Server(
             uvicorn.Config(create_api(), host="127.0.0.1", port=8000, log_level="info")
         )
@@ -22,6 +25,7 @@ class App:
         )
         self.api_thread.start()
 
+        print("starting the display server")
         self.display = Waveshare2inch()
         self.stop_event = threading.Event()
 
@@ -41,7 +45,7 @@ class App:
             image = Image.new("RGB", (240, 320), "navy")
             draw = ImageDraw.Draw(image)
 
-            draw.text((20,20), "Zim", fill="white", font=font)
+            draw.text((20, 20), "Zim", fill="white", font=font)
             draw.rectangle((20, 80, 220, 140), fill="orange")
             draw.text((35, 95), "today", fill="black", font=font)
 
@@ -55,6 +59,7 @@ class App:
             self.display_thread.join(timeout=1)
 
         self.display.close()
+
 
 if __name__ == "__main__":
     app = App()
