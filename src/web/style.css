@@ -47,16 +47,22 @@
 }
 
 form {
+    justify-content: center;
+    text-align: center;
     background-color: white;
     color: black;
 }
 
 input[type="text"] {
+    background-color: white;
+    color: black;
     border-radius: 5px;
     border: 2px;
 }
 
 input[type="submit"] {
+    background-color: white;
+    color: black;
     border: none;
     border-radius: 10px;
 }
