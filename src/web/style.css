@@ -1,8 +1,17 @@
-.title {
+* {
     justify-content: center;
     text-align: center;
 }
 
 .heading {
     justify-content: center;
+}
+
+.tasks {
+    text-align: center;
+    text-shadow: 2px;
+}
+.display-tk {
+    border: 2px;
+    border-radius: 5px;
 }
