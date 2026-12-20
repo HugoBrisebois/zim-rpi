@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -12,6 +12,12 @@ class TaskCreate(BaseModel):
     name: str
     description: str
     finished: bool = False
+
+
+class TaskUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    finished: bool | None = None
 
 
 def create_api() -> FastAPI:
@@ -41,15 +47,29 @@ def create_api() -> FastAPI:
         return {"status": "created", **task.model_dump()}
 
     @app.patch("/api/tasks/update/{task_id:int}")
-    def update_task(id):
-        pass
-
-    @app.delete("/api/tasks/remove/{task_id: int}")
-    def remove_task(id):
-        pass
+    def update_task(task_id: int, payload: TaskUpdate, db: str = "tasks.db"):
+        task = sql.update(
+            task_id=task_id,
+            name=payload.name,
+            description=payload.description,
+            finished=payload.finished,
+            db=db,
+        )
+        if task is None:
+            raise HTTPException(status_code=404, detail="task not found")
+        return task
 
     @app.get("/api/task/{task_id: int}")
-    def get_task_id(id):
-        pass
+    def get_task_by_id(task_id: int, db: str = "tasks.db"):
+        task = sql.get_by_id(task_id, db)
+        if task is None:
+            raise HTTPException(status_code=404, detail="task not found")
+        return task
+
+    @app.delete("/api/tasks/{task_id:int}", status_code=204)
+    def remove_task(task_id: int, db: str = "tasks.db"):
+        deleted = sql.delete(task_id, db)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="task not found")
 
     return app
