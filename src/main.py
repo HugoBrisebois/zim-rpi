@@ -38,7 +38,7 @@ class App:
 
     def display_loop(self):
         font = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/consolefonts/terminus/terminus.ttf",
             24,
         )
         while not self.stop_event.is_set():
