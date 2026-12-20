@@ -76,3 +76,8 @@ input[type="submit"] {
     padding: 10px;
     cursor: pointer;
 }
+
+::selection {
+    background: #1d4ed8;
+    color: #ffffff;
+}

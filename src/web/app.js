@@ -25,7 +25,7 @@ async function loadTasks() {
   }
 }
 
-async function addTask(name, descriptiion, finished) {
+async function addTask(name, description, finished) {
   const response = await fetch("/api/tasks/new", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -45,7 +45,7 @@ loadTasks().catch((error) => {
 });
 
 async function fetchTask(taskId) {
-  const response = await fetch(`/api/tasks/$[taskId`);
+  const response = await fetch(`/api/tasks/${taskId}`);
   if (!response.ok) {
     throw new Error(`GET task ${taskId} failed: ${response.status}`);
   }
