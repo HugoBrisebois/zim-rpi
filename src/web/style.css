@@ -46,6 +46,11 @@
     box-sizing: border-box;
 }
 
+h5 {
+    background-color: white;
+    color: black;
+}
+
 form {
     justify-content: center;
     text-align: center;
