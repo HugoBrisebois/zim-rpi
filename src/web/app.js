@@ -24,14 +24,14 @@ async function loadTasks() {
     toggleBtn.type = "button";
     toggleBtn.textContent = task.finished ? "Reopen" : "Mark Done";
     toggleBtn.addEventListener("click", () => {
-      updateTask(task.id, { finsihed: !task.finished }).catch(console.error);
+      updateTask(task.id, { finished: !task.finished }).catch(console.error);
     });
 
     const deleteBtn = document.createElement("button");
-    toggleBtn.type = "button";
-    toggleBtn.textContent = task.finshed ? "Reopen" : "Mark Done";
-    toggleBtn.addEventListener("click", () => {
-      updateTask(task.id, { finished: !task.finished }).catch(console.error);
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", () => {
+      deleteTask(task.id).catch(console.error);
     });
 
     item.append(name, description, toggleBtn, deleteBtn);
