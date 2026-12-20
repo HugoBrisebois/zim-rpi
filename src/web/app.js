@@ -1,13 +1,11 @@
 async function loadTasks() {
   const response = await fetch("/api/tasks/list");
-
   if (!response.ok) {
     throw new Error(`API request failed: ${response.status}`);
   }
 
   const tasks = await response.json();
   const taskList = document.querySelector("#task-list");
-
   taskList.replaceChildren();
 
   for (const task of tasks) {
@@ -54,10 +52,6 @@ async function addTask(name, description, finished) {
   return response.json();
 }
 
-loadTasks().catch((error) => {
-  console.error(error);
-});
-
 async function fetchTask(taskId) {
   const response = await fetch(`/api/tasks/${taskId}`);
   if (!response.ok) {
@@ -67,7 +61,7 @@ async function fetchTask(taskId) {
 }
 
 async function updateTask(taskId, changes) {
-  const response = await fetch(`/api/tasks/${taskId}`, {
+  const response = await fetch(`/api/tasks/update/${taskId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(changes),
@@ -90,20 +84,26 @@ async function deleteTask(taskId) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const from = document.querySelector("#add-task-form");
+  const form = document.querySelector("#add-task-form");
   const nameInput = document.querySelector("#name");
-  const descInput = document.querySelector("description");
+  const descInput = document.querySelector("#description");
   const finishedInput = document.querySelector("#finished");
 
-  if (!form) return;
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        await addTask(
+          nameInput.value.trim(),
+          descInput.value.trim(),
+          finishedInput.checked,
+        );
+        form.reset();
+      } catch (error) {
+        console.error(error);
+      }
+    });
+  }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    await addTask(
-      nameInput.value.trim(),
-      descInput.value.trim(),
-      finishedInput.checked,
-    );
-    form.reset();
-  });
+  loadTasks().catch(console.error);
 });
