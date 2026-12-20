@@ -22,3 +22,8 @@
     text-align: center;
     justify-content: center;
 }
+
+.add_task {
+    justify-content: right;
+    text-decoration: none;
+}
