@@ -22,8 +22,8 @@
         <section class="add_task">
             <form id="add-task-form">
                 <h4>Add a task</h4>
-                <label for="name">Name:</label>
 
+                <label for="name">Name</label>
                 <input
                     id="name"
                     name="name"
@@ -32,8 +32,7 @@
                     required
                 />
 
-                <label for="description">Description:</label>
-
+                <label for="description">Description</label>
                 <input
                     id="description"
                     name="description"
@@ -41,14 +40,13 @@
                     placeholder="add a description to your task so you know what to do"
                 />
 
-                <label for="finished">Finished or not</label>
-
-                <input id="finished" name="finished" type="checkbox" />
+                <div class="checkbox-row">
+                    <input id="finished" name="finished" type="checkbox" />
+                    <label for="finished">Finished or not</label>
+                </div>
 
                 <input type="submit" value="Add Task" />
             </form>
         </section>
-
-        <section class=""></section>
     </body>
 </html>
