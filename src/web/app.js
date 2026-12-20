@@ -88,3 +88,22 @@ async function deleteTask(taskId) {
   }
   await loadTasks();
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const from = document.querySelector("#add-task-form");
+  const nameInput = document.querySelector("#name");
+  const descInput = document.querySelector("description");
+  const finishedInput = document.querySelector("#finished");
+
+  if (!form) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await addTask(
+      nameInput.value.trim(),
+      descInput.value.trim(),
+      finishedInput.checked,
+    );
+    form.reset();
+  });
+});
