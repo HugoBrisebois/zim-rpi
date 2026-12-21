@@ -1,5 +1,7 @@
 fastapi[standard]
-spidev
+uvicorn
+pydantic
 pillow
-gpiozero
 numpy
+spidev
+gpiozero
