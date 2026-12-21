@@ -41,7 +41,8 @@ with that you can start adding and tracking your tasks easily and without worry
 because this project has an spi driver written specifically for the waveshare 2inch lcd module, the raspberry pi will need this lcd panel and the lcd panel will display the tasks that you hae inputed in the web interface to the screen for the amount that can fit on the screen they will also show whether they are completed or not.
 
 # screenshots for those who what to see it
-<img width="772" height="921" alt="Screenshot From 2026-12-20 21-48-51" src="https://github.com/user-attachments/assets/03fdebfd-111f-4034-a267-82c4a4bca2b2" />
-<img width="772" height="921" alt="Screenshot From 2026-12-20 21-48-45" src="https://github.com/user-attachments/assets/77fd6610-c146-4e0d-9746-395100670595" />
-<img width="3024" height="4032" alt="2026-12-20-21-50-01-608" src="https://github.com/user-attachments/assets/8df1a96f-4c3b-4ab0-b6f6-aace4a3a6700" />
-<img width="3024" height="4032" alt="2026-12-20-21-49-45-266" src="https://github.com/user-attachments/assets/8e796c68-f599-4f90-a100-b69c0e7c6c5c" />
+
+<img width="772" height="921" alt="Screenshot From 2026-12-20 21-48-51" src="https://github.com/user-attachments/assets/03fdebfd-111f-4034-a267-82c4a4bca2b2" width=75px/>
+<img width="772" height="921" alt="Screenshot From 2026-12-20 21-48-45" src="https://github.com/user-attachments/assets/77fd6610-c146-4e0d-9746-395100670595" width=75px/>
+<img width="3024" height="4032" alt="2026-12-20-21-50-01-608" src="https://github.com/user-attachments/assets/8df1a96f-4c3b-4ab0-b6f6-aace4a3a6700" width=75px />
+<img width="3024" height="4032" alt="2026-12-20-21-49-45-266" src="https://github.com/user-attachments/assets/8e796c68-f599-4f90-a100-b69c0e7c6c5c" width=75px />
