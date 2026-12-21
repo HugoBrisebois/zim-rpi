@@ -27,6 +27,32 @@ then run
 
 this will launch the app and the app will do the rest.
 
+# to build
+
+there is a way to build but i am not sure with as to how, so i will just provide a way to run it without issues
+
+# steps 1-5
+
+start by cloneing the repo where you want it
+
+```bash
+git clone https://github.com/HugoBrisebois/zim-rpi.git && cd zim-rpi
+```
+
+then run
+
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install python3 python3-pip
+pip install -r requirements.txt
+```
+
+from there you should be all set to just run without any errors
+
+```bash
+cd src/ && python main.py
+```
+
 ## what the app offers
 
 the app is just a glorified task manager for a physical device, what it does is simple.
