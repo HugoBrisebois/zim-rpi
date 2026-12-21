@@ -43,7 +43,7 @@ class SQL:
         with sqlite3.connect(db) as conn:
             if finished is None:
                 cursor = conn.execute(
-                    "SELECT id, name, description, finished FROM tasks WHERE finished = ? ORDER BY id ASC",
+                    "SELECT id, name, description, finished FROM tasks WHERE finished ORDER BY finished ASC, id ASC",
                 )
             else:
                 cursor = conn.execute(
