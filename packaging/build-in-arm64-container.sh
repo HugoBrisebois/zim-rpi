@@ -6,7 +6,7 @@ cd /workspace
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
-  build-essential ca-certificates curl file fuse libffi-dev libssl-dev \
+  build-essential ca-certificates curl file fuse libffi-dev libssl-dev squashfs-tools \
   libjpeg-dev libopenblas-dev libblas-dev pkg-config python3 python3-pip \
   python3-dev python3-venv zlib1g-dev
 
@@ -49,10 +49,12 @@ chmod +x "$APPDIR/AppRun" "$APPDIR/usr/bin/zim-rpi"
 ln -sf usr/share/applications/zim-rpi.desktop "$APPDIR/zim-rpi.desktop"
 
 curl -fL \
-  "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-aarch64.AppImage" \
-  -o /tmp/appimagetool
-chmod +x /tmp/appimagetool
-APPIMAGE_EXTRACT_AND_RUN=1 ARCH=aarch64 \
-  /tmp/appimagetool "$APPDIR" /workspace/dist/zim-rpi-aarch64.AppImage
+  "https://github.com/AppImage/AppImageKit/releases/download/continuous/runtime-aarch64" \
+  -o /tmp/zim-runtime
+chmod +x /tmp/zim-runtime
+mksquashfs "$APPDIR" /tmp/zim-rpi.squashfs \
+  -all-root -noappend -comp zstd -b 1M -root-owned
+cat /tmp/zim-runtime /tmp/zim-rpi.squashfs \
+  > /workspace/dist/zim-rpi-aarch64.AppImage
 
 chmod +x /workspace/dist/zim-rpi-aarch64.AppImage
