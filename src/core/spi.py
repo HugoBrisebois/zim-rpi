@@ -6,10 +6,11 @@ should be stored inside of an array for easy access
 """
 
 import time
-import spidev
+
 import numpy as np
+import spidev
 from gpiozero import DigitalOutputDevice
-from PIL import Image, ImageDraw, ImageFont
+
 
 class Waveshare2inch:
     WIDTH = 240
@@ -39,24 +40,28 @@ class Waveshare2inch:
 
     def data(self, values):
         self.dc.on()
-        values = list(values)
-
-        # SPI writes are split into small chunks for reliability
-        for start in range(0, len(values), 4096):
-            self.spi.writebytes(values[start:start + 4096])
-
+        buf = (
+            values
+            if isinstance(values, (bytes, bytearray, memoryview))
+            else bytes(values)
+        )
+        view = memoryview(buf)
+        for start in range(0, len(view), 4096):
+            self.spi.writebytes2(view[start : start + 4096])
 
     def init_display(self):
-        self.command(0x11) # software reset and exit sleep mode for sending any other commands
+        self.command(
+            0x11
+        )  # software reset and exit sleep mode for sending any other commands
         time.sleep(0.12)
 
         # MADCTL: configure orientation and pixel-row order
         self.command(0x36)
-        self.data([0x00])
+        self.data(b"\x00")
 
         # COLMOD: use 16-bit RGB565 color( 65536 posiible colors)
         self.command(0x3A)
-        self.data([0x05]) 
+        self.data(b"\x05")
 
         # INVON: enable color inversion required for the 2inch lcd module from waveshare
         self.command(0x21)
@@ -65,7 +70,7 @@ class Waveshare2inch:
         self.command(0x29)
         time.sleep(0.02)
 
-    def set_window(self, x0, y0, x1, y1):
+    def set_window(self, x0: int, y0: int, x1: int, y1: int):
         self.command(0x2A)
         self.data([x0 >> 8, x0 & 0xFF, x1 >> 8, x1 & 0xFF])
 
@@ -74,10 +79,9 @@ class Waveshare2inch:
 
         self.command(0x2C)
 
-
     def display(self, image):
         image = image.convert("RGB").resize((self.WIDTH, self.HEIGHT))
-        pixels = np.asarray(image, dtype=np.uint16)
+        pixels = np.asarray(image, dtype=np.uint32)
 
         # RGB565 packs 8-bit channels into 16buts
         # RRRRR GGGGG BBBBB
@@ -86,8 +90,10 @@ class Waveshare2inch:
         blue = pixels[:, :, 2] >> 3
         rgb565 = (red | green | blue).astype(">u2")
 
-        self.set_window(0, 0, self.WIDTH - 1, self.HEIGHT -1)
+        self.set_window(0, 0, self.WIDTH - 1, self.HEIGHT - 1)
         self.data(rgb565.tobytes())
 
     def close(self):
         self.spi.close()
+        self.dc.close()
+        self.rst.close()
