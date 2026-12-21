@@ -1,9 +1,20 @@
 import sqlite3
+from pathlib import Path
+
+DEFAULT_DB = str(Path(__file__).resolve().parents[1] / "tasks.db")
 
 
 class SQL:
     @staticmethod
-    def create_db(db: str = "tasks.db"):
+    def _connect(db: str = DEFAULT_DB) -> sqlite3.Connection:
+        conn = sqlite3.connect(db, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        return conn
+
+    @staticmethod
+    def create_db(db: str = DEFAULT_DB) -> None:
         with sqlite3.connect(db) as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -16,41 +27,35 @@ class SQL:
              """)
 
     @staticmethod
-    def insert(name: str, description: str, finished: bool, db: str = "tasks.db"):
-        with sqlite3.connect(db) as conn:
-            conn.row_factory = sqlite3.Row
-            cursor = conn.cursor()
-            cursor.execute(
-                """
-                INSERT INTO tasks(name, description, finished) VALUES (?, ?, ?)
-                """,
-                (
-                    name,
-                    description,
-                    finished,
-                ),
+    def insert(
+        name: str, description: str, finished: bool = False, db: str = DEFAULT_DB
+    ) -> dict:
+        with SQL._connect(db) as conn:
+            cursor = conn.execute(
+                "INSERT INTO tasks (name, description, finished) VALUES (?, ?, ?)",
+                (name, description, finished),
             )
+            task_id = cursor.lastrowid
+        return SQL.get_by_id(task_id, db)
 
     @staticmethod
-    def run_query(sql: str, db: str = "tasks.db"):
+    def read_db(db: str = DEFAULT_DB, finished: bool | None = None):
         with sqlite3.connect(db) as conn:
-            cursor = conn.cursor()
-            cursor.execute(sql)
-
-    @staticmethod
-    def read_db(db: str = "tasks.db"):
-        with sqlite3.connect(db) as conn:
-            conn.row_factory = sqlite3.Row
-            cursor = conn.cursor()
-            cursor.execute("SELECT id, name, description, finished FROM tasks")
+            if finished is None:
+                cursor = conn.execute(
+                    "SELECT id, name, description, finished FROM tasks WHERE finished = ? ORDER BY id ASC",
+                )
+            else:
+                cursor = conn.execute(
+                    "SELECT id, name, description, finished FROM tasks WHERE finished = ? ORDER BY id ASC",
+                    (finished,),
+                )
             return [dict(row) for row in cursor.fetchall()]
 
     @staticmethod
-    def get_by_id(task_id: int, db: str = "tasks.db") -> dict | None:
+    def get_by_id(task_id: int, db: str = DEFAULT_DB) -> dict | None:
         with sqlite3.connect(db) as conn:
-            conn.row_factory = sqlite3.Row
-            cursor = conn.cursor()
-            cursor.execute(
+            cursor = conn.execute(
                 "SELECT id, name, description, finished FROM tasks WHERE id = ?",
                 (task_id,),
             )
@@ -63,7 +68,7 @@ class SQL:
         name: str | None = None,
         description: str | None = None,
         finished: bool | None = None,
-        db: str = "tasks.db",
+        db: str = DEFAULT_DB,
     ) -> dict | None:
         fields: list[str] = []
         params: list[object] = []
@@ -91,6 +96,7 @@ class SQL:
             )
             if cursor.rowcount == 0:
                 return None
+
         return SQL.get_by_id(task_id, db)
 
     @staticmethod
