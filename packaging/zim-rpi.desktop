@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Zim
+Comment=Task manager for the Raspberry Pi LCD
+Exec=zim-rpi
+Icon=zim-rpi
+Terminal=true
+Type=Application
+Categories=Utility;

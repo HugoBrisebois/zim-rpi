@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+
+HERE="$(dirname "$(readlink -f "$0")")"
+export ZIM_DB_PATH="${ZIM_DB_PATH:-${XDG_DATA_HOME:-$HOME/.local/share}/zim-rpi/tasks.db}"
+mkdir -p "$(dirname "$ZIM_DB_PATH")"
+
+export PATH="$HERE/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$HERE/usr/lib:${LD_LIBRARY_PATH:-}"
+exec "$HERE/usr/bin/zim-rpi"

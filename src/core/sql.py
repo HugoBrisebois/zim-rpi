@@ -1,7 +1,22 @@
 import sqlite3
+import os
 from pathlib import Path
 
-DEFAULT_DB = str(Path(__file__).resolve().parents[1] / "tasks.db")
+
+def default_db_path() -> str:
+    configured = os.environ.get("ZIM_DB_PATH")
+    if configured:
+        path = Path(configured).expanduser()
+    else:
+        data_home = Path(
+            os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share"))
+        ).expanduser()
+        path = data_home / "zim-rpi" / "tasks.db"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return str(path)
+
+
+DEFAULT_DB = default_db_path()
 
 
 class SQL:

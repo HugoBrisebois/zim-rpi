@@ -11,7 +11,22 @@ from core import sql
 from core.api import create_api
 from core.spi import Waveshare2inch
 
-DB_PATH = str(Path(__file__).resolve().parent / "tasks.db")
+import os
+
+def db_path() -> str:
+    configured = os.environ.get("ZIM_DB_PATH")
+    if configured:
+        path = Path(configured).expanduser()
+    else:
+        data_home = Path(
+            os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share"))
+        ).expanduser()
+        path = data_home / "zim-rpi" / "tasks.db"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return str(path)
+
+
+DB_PATH = db_path()
 
 
 def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -50,13 +65,19 @@ class App:
         )
         self.api_thread.start()
 
-        self.display = Waveshare2inch()
-        self.display_thread = threading.Thread(
-            target=self.display_loop,
-            name="Zim Display",
-            daemon=True,
-        )
-        self.display_thread.start()
+        self.display = None
+        self.display_thread = None
+        try:
+            self.display = Waveshare2inch()
+        except Exception as exc:
+            print(f"[display] LCD unavailable; starting web API only: {exc}")
+        else:
+            self.display_thread = threading.Thread(
+                target=self.display_loop,
+                name="Zim Display",
+                daemon=True,
+            )
+            self.display_thread.start()
 
     def _active_tasks(self) -> list[dict]:
         with self.db_lock:
@@ -124,11 +145,12 @@ class App:
         self.refresh_event.set()
         self.api_server.should_exit = True
 
-        if hasattr(self, "display_thread"):
+        if self.display_thread is not None:
             self.display_thread.join(timeout=2)
 
-        with self.spi_lock:
-            self.display.close()
+        if self.display is not None:
+            with self.spi_lock:
+                self.display.close()
 
 
 if __name__ == "__main__":

@@ -29,7 +29,16 @@ this will launch the app and the app will do the rest.
 
 # to build
 
-there is a way to build but i am not sure with as to how, so i will just provide a way to run it without issues
+Build an AppImage on the Raspberry Pi, or build the ARM64 package from an
+x86_64 Linux host using Podman:
+
+```bash
+./packaging/build-appimage-arm64.sh
+```
+
+The result is `dist/zim-rpi-aarch64.AppImage`. It is built for 64-bit Raspberry
+Pi OS and Raspberry Pi 3/4/5/Zero 2 W systems. The AppImage preserves tasks in
+`~/.local/share/zim-rpi/tasks.db`.
 
 # steps 1-5
 
