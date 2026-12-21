@@ -1,3 +1,5 @@
+import signal
+import textwrap
 import threading
 import time
 from pathlib import Path
@@ -12,6 +14,16 @@ from core.spi import Waveshare2inch
 DB_PATH = str(Path(__file__).resolve().parent / "tasks.db")
 
 
+def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for candidate in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ):
+        if Path(candidate).exists():
+            return ImageFont.truetype(candidate, size=size)
+    return ImageFont.load_default()
+
+
 class App:
     def __init__(self, db_path: str = DB_PATH):
         self.db_path = db_path
@@ -19,11 +31,11 @@ class App:
         self.spi_lock = threading.Lock()
         self.refresh_event = threading.Event()
         self.stop_event = threading.Event()
+        self._last_rendered_snapshot: tuple | None = None
 
         sql.SQL.create_db(self.db_path)
 
-        print("starting the api server")
-        api_app = create_api()
+        api_app = create_api(self.db_path)
         api_app.state.db_path = self.db_path
         api_app.state.db_lock = self.db_lock
         api_app.state.notify_display = self.refresh_event.set
@@ -38,7 +50,6 @@ class App:
         )
         self.api_thread.start()
 
-        print("starting the display server")
         self.display = Waveshare2inch()
         self.display_thread = threading.Thread(
             target=self.display_loop,
@@ -49,57 +60,69 @@ class App:
 
     def _active_tasks(self) -> list[dict]:
         with self.db_lock:
-            tasks = sql.SQL.read_db(self.db_path)
-        active = [t for t in tasks if not t.get("finished")]
-        return active[:6]  # Fits cleanly on 240x320
+            return sql.SQL.read_db(self.db_path, finished=False)
 
     def render_tasks_image(self, tasks: list[dict]) -> Image.Image:
         width, height = Waveshare2inch.WIDTH, Waveshare2inch.HEIGHT
         image = Image.new("RGB", (width, height), "#001147")
         draw = ImageDraw.Draw(image)
 
-        title_font = ImageFont.load_default(size=22)
-        body_font = ImageFont.load_default(size=15)
+        title_font = _load_font(18)
+        name_font = _load_font(14)
+        desc_font = _load_font(12)
 
-        draw.rectangle((0, 0, width, 38), fill="#1d4ed8")
-        draw.text((12, 8), "ZIM TASKS", fill="white", font=title_font)
+        draw.rectangle((0, 0, width, 36), fill="#1d4ed8")
+        draw.text((10, 8), f"ZIM TASKS ({len(tasks)})", fill="white", font=title_font)
 
-        y = 50
+        y = 46
         if not tasks:
-            draw.text((12, y), "No active tasks", fill="#cbd5e1", font=body_font)
+            draw.text((12, y), "All caught up!", fill="#cbd5e1", font=name_font)
             return image
 
         for task in tasks:
-            if y > height - 42:
+            if y > height - 34:
                 break
-            title = str(task.get("name", ""))[:24]
-            desc = str(task.get("description", ""))[:28]
 
-            draw.text((12, y), f"• {title}", fill="#ffffff", font=body_font)
-            y += 18
-            if desc:
-                draw.text((24, y), desc, fill="#93c5fd", font=body_font)
-                y += 24
-            else:
-                y += 10
+            wrapped_title = textwrap.wrap(str(task.get("name", "")), width=23)[:2]
+            for idx, line in enumerate(wrapped_title):
+                prefix = "• " if idx == 0 else "  "
+                draw.text((10, y), f"{prefix}{line}", fill="#ffffff", font=name_font)
+                y += 17
+
+            desc = str(task.get("description", "")).strip()
+            if desc and y <= height - 22:
+                short_desc = textwrap.shorten(desc, width=28, placeholder="...")
+                draw.text((22, y), short_desc, fill="#93c5fd", font=desc_font)
+                y += 18
+
+            y += 6
 
         return image
 
     def display_loop(self):
         while not self.stop_event.is_set():
-            tasks = self._active_tasks()
-            image = self.render_tasks_image(tasks)
+            try:
+                tasks = self._active_tasks()
+                snapshot = tuple(
+                    (t["id"], t["name"], t["description"], bool(t["finished"]))
+                    for t in tasks
+                )
 
-            with self.spi_lock:
-                self.display.display(image)
+                if snapshot != self._last_rendered_snapshot:
+                    image = self.render_tasks_image(tasks)
+                    with self.spi_lock:
+                        self.display.display(image)
+                    self._last_rendered_snapshot = snapshot
+            except Exception as exc:
+                print(f"[display_loop] error: {exc}")
 
-            # Redraw immediately if woken by an API write, otherwise poll every 5s
             self.refresh_event.wait(timeout=5)
             self.refresh_event.clear()
 
     def close(self):
         self.stop_event.set()
         self.refresh_event.set()
+        self.api_server.should_exit = True
 
         if hasattr(self, "display_thread"):
             self.display_thread.join(timeout=2)
@@ -110,8 +133,15 @@ class App:
 
 if __name__ == "__main__":
     app = App()
+
+    def _handle_signal(_signum, _frame):
+        app.close()
+
+    signal.signal(signal.SIGTERM, _handle_signal)
+    signal.signal(signal.SIGINT, _handle_signal)
+
     try:
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
+        while not app.stop_event.is_set():
+            time.sleep(0.5)
+    finally:
         app.close()
