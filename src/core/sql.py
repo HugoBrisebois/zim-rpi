@@ -1,147 +1,104 @@
-from contextlib import asynccontextmanager
+import sqlite3
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-
-from .sql import DEFAULT_DB
-from .sql import SQL as sql
+DEFAULT_DB = str(Path(__file__).resolve().parents[1] / "tasks.db")
 
 
-class TaskCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=120)
-    description: str = Field(default="", max_length=500)
-    finished: bool = False
+class SQL:
+    @staticmethod
+    def _connect(db: str = DEFAULT_DB) -> sqlite3.Connection:
+        conn = sqlite3.connect(db, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        return conn
 
-
-class TaskUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=120)
-    description: str | None = Field(default=None, max_length=500)
-    finished: bool | None = None
-
-
-def create_api(db_path: str = DEFAULT_DB) -> FastAPI:
-    @asynccontextmanager
-    async def lifespan(app: FastAPI):
-        active_db = getattr(app.state, "db_path", db_path)
-        app.state.db_path = active_db
-        sql.create_db(active_db)
-        yield
-
-    app = FastAPI(title="Zim", version="0.3.0", lifespan=lifespan)
-    app.state.db_path = db_path
-    web_dir = Path(__file__).resolve().parents[1] / "web"
-
-    app.mount("/static", StaticFiles(directory=web_dir), name="static")
-
-    def _db_path(request: Request) -> str:
-        return getattr(request.app.state, "db_path", db_path)
-
-    def _db_lock(request: Request):
-        return getattr(request.app.state, "db_lock", None)
-
-    def _notify(request: Request) -> None:
-        notify = getattr(request.app.state, "notify_display", None)
-        if callable(notify):
-            notify()
-
-    @app.get("/", include_in_schema=False)
-    def dashboard():
-        return FileResponse(web_dir / "index.html")
-
-    @app.get("/api/tasks/list")
-    def get_tasks(request: Request, finished: bool | None = None):
-        path = _db_path(request)
-        lock = _db_lock(request)
-        if lock:
-            with lock:
-                return sql.read_db(path, finished=finished)
-        return sql.read_db(path, finished=finished)
-
-    @app.get("/api/tasks/status")
-    def get_status(request: Request):
-        path = _db_path(request)
-        lock = _db_lock(request)
-        if lock:
-            with lock:
-                tasks = sql.read_db(path)
-        else:
-            tasks = sql.read_db(path)
-        active = sum(1 for t in tasks if not t.get("finished"))
-        return {"status": "ok", "total": len(tasks), "active": active}
-
-    @app.post("/api/tasks/new", status_code=201)
-    def new_tasks(task: TaskCreate, request: Request):
-        path = _db_path(request)
-        lock = _db_lock(request)
-        if lock:
-            with lock:
-                created = sql.insert(
-                    task.name.strip(), task.description.strip(), task.finished, path
+    @staticmethod
+    def create_db(db: str = DEFAULT_DB) -> None:
+        with SQL._connect(db) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name VARCHAR(255) NOT NULL,
+                    description TEXT NOT NULL,
+                    finished BOOLEAN NOT NULL DEFAULT FALSE
                 )
-        else:
-            created = sql.insert(
-                task.name.strip(), task.description.strip(), task.finished, path
+            """)
+
+    @staticmethod
+    def insert(
+        name: str, description: str, finished: bool = False, db: str = DEFAULT_DB
+    ) -> dict:
+        with SQL._connect(db) as conn:
+            cursor = conn.execute(
+                "INSERT INTO tasks (name, description, finished) VALUES (?, ?, ?)",
+                (name, description, finished),
             )
-        _notify(request)
-        return created
+            task_id = cursor.lastrowid
+        return SQL.get_by_id(task_id, db)
 
-    @app.get("/api/tasks/{task_id:int}")
-    def get_task_by_id(task_id: int, request: Request):
-        path = _db_path(request)
-        lock = _db_lock(request)
-        if lock:
-            with lock:
-                task = sql.get_by_id(task_id, path)
-        else:
-            task = sql.get_by_id(task_id, path)
-        if task is None:
-            raise HTTPException(status_code=404, detail="task not found")
-        return task
-
-    @app.patch("/api/tasks/update/{task_id:int}")
-    def update_task(task_id: int, payload: TaskUpdate, request: Request):
-        path = _db_path(request)
-        lock = _db_lock(request)
-        clean_name = payload.name.strip() if payload.name is not None else None
-        clean_desc = (
-            payload.description.strip() if payload.description is not None else None
-        )
-        if lock:
-            with lock:
-                task = sql.update(
-                    task_id=task_id,
-                    name=clean_name,
-                    description=clean_desc,
-                    finished=payload.finished,
-                    db=path,
+    @staticmethod
+    def read_db(db: str = DEFAULT_DB, finished: bool | None = None) -> list[dict]:
+        with SQL._connect(db) as conn:
+            if finished is None:
+                cursor = conn.execute(
+                    "SELECT id, name, description, finished FROM tasks ORDER BY finished ASC, id ASC"
                 )
-        else:
-            task = sql.update(
-                task_id=task_id,
-                name=clean_name,
-                description=clean_desc,
-                finished=payload.finished,
-                db=path,
+            else:
+                cursor = conn.execute(
+                    "SELECT id, name, description, finished FROM tasks WHERE finished = ? ORDER BY id ASC",
+                    (finished,),
+                )
+            return [dict(row) for row in cursor.fetchall()]
+
+    @staticmethod
+    def get_by_id(task_id: int, db: str = DEFAULT_DB) -> dict | None:
+        with SQL._connect(db) as conn:
+            cursor = conn.execute(
+                "SELECT id, name, description, finished FROM tasks WHERE id = ?",
+                (task_id,),
             )
-        if task is None:
-            raise HTTPException(status_code=404, detail="task not found")
-        _notify(request)
-        return task
+            row = cursor.fetchone()
+            return dict(row) if row else None
 
-    @app.delete("/api/tasks/{task_id:int}", status_code=204)
-    def remove_task(task_id: int, request: Request):
-        path = _db_path(request)
-        lock = _db_lock(request)
-        if lock:
-            with lock:
-                deleted = sql.delete(task_id, path)
-        else:
-            deleted = sql.delete(task_id, path)
-        if not deleted:
-            raise HTTPException(status_code=404, detail="task not found")
-        _notify(request)
+    @staticmethod
+    def update(
+        task_id: int,
+        name: str | None = None,
+        description: str | None = None,
+        finished: bool | None = None,
+        db: str = DEFAULT_DB,
+    ) -> dict | None:
+        fields: list[str] = []
+        params: list[object] = []
 
-    return app
+        if name is not None:
+            fields.append("name = ?")
+            params.append(name)
+        if description is not None:
+            fields.append("description = ?")
+            params.append(description)
+        if finished is not None:
+            fields.append("finished = ?")
+            params.append(finished)
+
+        if not fields:
+            return SQL.get_by_id(task_id, db)
+
+        params.append(task_id)
+
+        with SQL._connect(db) as conn:
+            cursor = conn.execute(
+                f"UPDATE tasks SET {', '.join(fields)} WHERE id = ?",
+                params,
+            )
+            if cursor.rowcount == 0:
+                return None
+
+        return SQL.get_by_id(task_id, db)
+
+    @staticmethod
+    def delete(task_id: int, db: str = DEFAULT_DB) -> bool:
+        with SQL._connect(db) as conn:
+            cursor = conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+            return cursor.rowcount > 0
