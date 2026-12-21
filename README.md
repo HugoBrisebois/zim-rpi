@@ -36,6 +36,13 @@ x86_64 Linux host using Podman:
 ./packaging/build-appimage-arm64.sh
 ```
 
+then to run
+
+```bash
+sudo add-apt-repository universe
+sudo apt install libfuse2t64
+```
+
 The result is `dist/zim-rpi-aarch64.AppImage`. It is built for 64-bit Raspberry
 Pi OS and Raspberry Pi 3/4/5/Zero 2 W systems. The AppImage preserves tasks in
 `~/.local/share/zim-rpi/tasks.db`.
