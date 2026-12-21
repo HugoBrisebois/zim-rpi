@@ -36,4 +36,8 @@ it exposes and api at port `8000` so on your phone or whatever device you use, c
 http://your-pis-ip:8000/
 ```
 
-with that you can start adding and tracking your tasks easily
+with that you can start adding and tracking your tasks easily and without worry
+
+because this project has an spi driver written specifically for the waveshare 2inch lcd module, the raspberry pi will need this lcd panel and the lcd panel will display the tasks that you hae inputed in the web interface to the screen for the amount that can fit on the screen they will also show whether they are completed or not.
+
+# screenshots for those who what to see it
