@@ -27,7 +27,7 @@ pyinstaller \
   --workpath /workspace/build/pyinstaller/work \
   --specpath /workspace/build/pyinstaller/spec \
   --distpath /workspace/dist \
-  --add-data src/web:web \
+  --add-data /workspace/src/web:web \
   --collect-all fastapi \
   --collect-all uvicorn \
   --collect-all pydantic \

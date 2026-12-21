@@ -11,7 +11,7 @@ well i had a 2inch lcd module from waveshare laying around and a raspberry pi ze
 for this project there are two requirements, the spi based 2inch lcd module from waveshare, a raspberry pi running raspberry pi os and python installed. just follow the instructions and the project will be up and running in no time.
 
 firsty you can download the appimage from the releases page:
-https://github.com/HugoBrisebois/zim-rpi/
+https://github.com/HugoBrisebois/zim-rpi/releases/tags/v0.1.0/
 
 then in the downloads directory or any other directory, make it an executable with the required permisions.
 
